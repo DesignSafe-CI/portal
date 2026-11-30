@@ -124,7 +124,7 @@ LOGOUT_REDIRECT_URL = os.environ.get("LOGOUT_REDIRECT_URL", "/auth/logged-out/")
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": "redis://redis:6379",
+        "LOCATION": "redis://redis:6379/1",
     }
 }
 
@@ -213,10 +213,8 @@ if os.environ.get("DATABASE_HOST"):
             "PORT": os.environ.get("DATABASE_PORT"),
             "USER": os.environ.get("DATABASE_USER"),
             "PASSWORD": os.environ.get("DATABASE_PASSWORD"),
-            "DISABLE_SERVER_SIDE_CURSORS": True,
-            "OPTIONS": {
-                "sslmode": os.environ.get("DATABASE_SSL_MODE", "prefer"),
-            },
+            "DISABLE_SERVER_SIDE_CURSORS": str(os.environ.get("DATABASE_PORT"))
+            == "6432",  # pgbouncer port for pooled connections
         },
     }
     DATABASES["default"]["CONN_MAX_AGE"] = 0
