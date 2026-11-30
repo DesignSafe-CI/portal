@@ -83,6 +83,8 @@ async def datafiles_get_handler_tapis_async(
     """
     if operation not in allowed_actions[scheme]:
         raise PermissionDenied()
+    if operation not in readonly_actions:
+        raise PermissionDenied
 
     op = getattr(tapis_operations_async, operation)
 
