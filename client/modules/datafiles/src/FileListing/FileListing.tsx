@@ -8,8 +8,14 @@ import {
 } from '@client/common-components';
 import { NavLink } from 'react-router-dom';
 import { PreviewModalBody } from '../DatafilesModal/PreviewModal';
-import { TFileListing, TFileTag, useDoiContext } from '@client/hooks';
+import {
+  TFileListing,
+  TFileTag,
+  useAuthenticatedUser,
+  useDoiContext,
+} from '@client/hooks';
 import styles from './FileListing.module.css';
+import { OpenInJupyterButton } from './OpenInJupyterButton';
 
 export function toBytes(bytes?: number) {
   if (bytes === 0) return '0 bytes';
@@ -92,6 +98,9 @@ export const FileListing: React.FC<
                 >
                   {data}
                 </Button>
+                {record.path.endsWith('.ipynb') && (
+                  <OpenInJupyterButton file={record} />
+                )}
               </>
             )}
             <br />
