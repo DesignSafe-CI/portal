@@ -409,15 +409,17 @@ export const PipelinePublishModal: React.FC<{
               their future preservation and accessibility.{' '}
             </li>
             <li>
-              Modify the dataset interface representation for improved usability.
+              Modify the dataset interface representation for improved
+              usability.
             </li>
             <li>
               Exchange and or incorporate metadata or documentation in the
               content into public access catalogues.
             </li>
             <li>
-              Transfer data and metadata with respective unique digital object identifier (DOI) to other institution
-              for long-term accessibility if needed for continued access.{' '}
+              Transfer data and metadata with respective unique digital object
+              identifier (DOI) to other institution for long-term accessibility
+              if needed for continued access.{' '}
             </li>
           </ol>
           <p></p>
@@ -427,8 +429,9 @@ export const PipelinePublishModal: React.FC<{
             them.
           </p>
           <p>
-            I understand that after publication, my dataset might be reviewed by a
-            curator who can recommend amending or versioning to comply with the
+            I understand that after publication, my dataset might be reviewed by
+            a curator who can recommend amending or versioning to comply with
+            the
             <a
               href="/user-guide/curating/policies/#dataset-quality"
               target="_blank"
@@ -437,28 +440,20 @@ export const PipelinePublishModal: React.FC<{
               Dataset Quality Policy.
             </a>
             Failure to do so may result in the application of a
-            <a
-              href="/user-guide/curating/policies/#tombstone"
-            >
-              tombstone.
-            </a>
+            <a href="/user-guide/curating/policies/#tombstone">tombstone.</a>
           </p>
           <p>
-            I agree that when this submission is made public with a DOI,
-            this DOI will not be discarded, even when the dataset is
-            <a
-              href="/user-guide/curating/policies/#tombstone"
-            >
-              tombstoned.
-            </a>
-            If the dataset requires versioning, this will be published
-            under the same DOI and former version will also be
-            accessible on the landing page.
+            I agree that when this submission is made public with a DOI, this
+            DOI will not be discarded, even when the dataset is
+            <a href="/user-guide/curating/policies/#tombstone">tombstoned.</a>
+            If the dataset requires versioning, this will be published under the
+            same DOI and former version will also be accessible on the landing
+            page.
           </p>
           <p>
             I warrant that I am lawfully entitled and have full authority to
-            license the content submitted, as described in this agreement. None of
-            the above supersedes any prior contractual obligations with third
+            license the content submitted, as described in this agreement. None
+            of the above supersedes any prior contractual obligations with third
             parties that require any information to be kept confidential.
           </p>
           <p>
