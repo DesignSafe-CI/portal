@@ -3,10 +3,11 @@ import logging
 from hashlib import sha256
 
 import httpx2
-from asgiref.sync import sync_to_async
+from asgiref.sync import async_to_sync, sync_to_async
 from boxsdk.exception import BoxOAuthException
 from django.conf import settings
 from django.http import JsonResponse
+from django.views.generic import View
 from dropbox.exceptions import AuthError as DropboxAuthError
 from google.auth.exceptions import GoogleAuthError
 from requests.exceptions import HTTPError
@@ -29,20 +30,23 @@ from designsafe.apps.api.datafiles.operations.transfer_operations import (
     transfer,
     transfer_folder,
 )
+from designsafe.apps.api.exceptions import ApiException
 from designsafe.apps.api.utils import get_client_ip
 from designsafe.apps.api.views import BaseApiView
-from designsafe.libs.common.utils import check_group_membership
+from designsafe.libs.common.utils import (
+    check_group_membership_async,
+)
 
 logger = logging.getLogger(__name__)
 metrics = logging.getLogger("metrics")
 
 
-def check_project_admin_group(user):
+async def check_project_admin_group_async(user):
     """Check whether a user belongs to the Project Admin group"""
-    return check_group_membership(user, settings.PROJECT_ADMIN_GROUP)
+    return await check_group_membership_async(user, settings.PROJECT_ADMIN_GROUP)
 
 
-def get_client(user, api, system=""):
+async def get_client_async(user, api, system=""):
     client_mappings = {
         "agave": "tapis_oauth",
         "tapis": "tapis_oauth",
@@ -54,14 +58,30 @@ def get_client(user, api, system=""):
     if (
         api == "tapis"
         and system.startswith("project-")
-        and check_project_admin_group(user)
+        and await check_project_admin_group_async(user)
     ):
         # Project admin users have full access to project systems.
         return service_account()
     return getattr(user, client_mappings[api]).client
 
 
-class DataFilesView(BaseApiView):
+class DataFilesView(View):
+    async def dispatch(self, request, *args, **kwargs):
+        try:
+            return await super().dispatch(request, *args, **kwargs)
+        except ApiException as e:
+            status = e.response.status_code or 400
+            message = e.response.reason
+            extra = e.extra
+            if status != 404:
+                logger.exception("%s: %s", message, e.response.text, extra=extra)
+            else:
+                logger.info("Error %s", message, exc_info=True, extra=extra)
+            return JsonResponse({"message": message}, status=status)
+        except Exception:  # pylint: disable=broad-except
+            logger.exception("")
+            return JsonResponse({"message": "Something went wrong here..."}, status=500)
+
     async def get(
         self, request, api, operation=None, scheme="private", system=None, path=""
     ):
@@ -88,7 +108,7 @@ class DataFilesView(BaseApiView):
 
         if request.user.is_authenticated:
             try:
-                client = await sync_to_async(get_client)(request.user, api, system)
+                client = await get_client_async(request.user, api, system)
             except AttributeError:
                 raise resource_unconnected_handler(api)
         elif (
@@ -162,7 +182,7 @@ class DataFilesView(BaseApiView):
         client = None
         if request.user.is_authenticated:
             try:
-                client = await sync_to_async(get_client)(request.user, api, system)
+                client = await get_client_async(request.user, api, system)
             except AttributeError:
                 raise resource_unconnected_handler(api)
 
@@ -212,7 +232,7 @@ class DataFilesView(BaseApiView):
 
         if request.user.is_authenticated:
             try:
-                client = await sync_to_async(get_client)(request.user, api, system)
+                client = await get_client_async(request.user, api, system)
             except AttributeError:
                 raise resource_unconnected_handler(api)
 
@@ -250,8 +270,8 @@ class TransferFilesView(BaseApiView):
             },
         )
 
-        src_client = get_client(request.user, body["src_api"])
-        dest_client = get_client(request.user, body["dest_api"])
+        src_client = async_to_sync(get_client_async)(request.user, body["src_api"])
+        dest_client = async_to_sync(get_client_async)(request.user, body["dest_api"])
 
         notify(
             request.user.username, "transfer", "Copy operation has started.", "INFO", {}
