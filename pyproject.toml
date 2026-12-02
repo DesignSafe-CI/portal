@@ -9,7 +9,7 @@ dependencies = [
     "agavepy==1.0.0a12",
     "pytas",
     "attrdict",
-    "Django==5.2.12",
+    "Django>=5.2,<6.0",
     "daphne>=4.0.0",
     "channels>=4.0.0",
     "channels-redis>=4.1.0",
