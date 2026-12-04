@@ -21,6 +21,52 @@ from designsafe.libs.elasticsearch.docs.publication_legacy import (
 
 logger = logging.getLogger(__name__)
 
+dataset_context = (
+    {
+        "@language": "en",
+        "@vocab": "https://schema.org/",
+        "sc": "https://schema.org/",
+        "cr": "http://mlcommons.org/croissant/",
+        "rai": "http://mlcommons.org/croissant/RAI/",
+        "dct": "http://purl.org/dc/terms/",
+        "annotation": "cr:annotation",
+        "arrayShape": "cr:arrayShape",
+        "citeAs": "cr:citeAs",
+        "column": "cr:column",
+        "conformsTo": "dct:conformsTo",
+        "containedIn": "cr:containedIn",
+        "data": {"@id": "cr:data", "@type": "@json"},
+        "dataType": {"@id": "cr:dataType", "@type": "@vocab"},
+        "equivalentProperty": "cr:equivalentProperty",
+        "examples": {"@id": "cr:examples", "@type": "@json"},
+        "excludes": "cr:excludes",
+        "extract": "cr:extract",
+        "field": "cr:field",
+        "fileProperty": "cr:fileProperty",
+        "fileObject": "cr:fileObject",
+        "fileSet": "cr:fileSet",
+        "format": "cr:format",
+        "includes": "cr:includes",
+        "isArray": "cr:isArray",
+        "isLiveDataset": "cr:isLiveDataset",
+        "jsonPath": "cr:jsonPath",
+        "key": "cr:key",
+        "md5": "cr:md5",
+        "parentField": "cr:parentField",
+        "recordSet": "cr:recordSet",
+        "references": "cr:references",
+        "regex": "cr:regex",
+        "readLines": "cr:readLines",
+        "sdVersion": "cr:sdVersion",
+        "separator": "cr:separator",
+        "source": "cr:source",
+        "subField": "cr:subField",
+        "transform": "cr:transform",
+        "unArchive": "cr:unArchive",
+        "value": "cr:value",
+    },
+)
+
 LICENSE_MAP = {
     "Open Data Commons Attribution": "https://opendatacommons.org/licenses/by/",
     "Open Data Commons Public Domain Dedication": "https://opendatacommons.org/licenses/pddl/1-0/",
@@ -63,13 +109,20 @@ def get_google_scholar_context(project_id):
             "givenName": u.get("fname"),
             "familyName": u.get("lname"),
             "name": f"{u.get('fname')} {u.get('lname')}",
+            # Add ORCID ID if it exists and is not the string "None"
+            **(
+                {"@id": f"https://orcid.org/{u.get('orcidId')}"}
+                if u.get("orcidId", "None") != "None"
+                else {}
+            ),
         }
         for u in pi_members
     ]
 
     dataset_json_ld = {
-        "@context": "https://schema.org/",
+        "@context": dataset_context,
         "@type": "Dataset",
+        "conformsTo": "http://mlcommons.org/croissant/1.1",
         "name": pub.value.get("title"),
         "description": pub.value.get("description"),
         "url": f"https://www.designsafe-ci.org/data/browser/public/designsafe.storage.published/{pub.project_id}",
@@ -78,6 +131,7 @@ def get_google_scholar_context(project_id):
         "keywords": pub.value.get("keywords"),
         "creator": dataset_creators,
         "hasPart": [],
+        "datePublished": pub.created.isoformat(),
     }
 
     for ent in published_ents:
@@ -323,7 +377,7 @@ class DataDepotPublishedView(TemplateView):
             context["citation_title"] = f"{kwargs['project_id']} | {title}"
         except Exception:
             # If we can't generate DataCite JSON, render the page without meta tags.
-            logger.exception("")
+            logger.exception("Unable to render LD+JSON metadata")
 
         if self.request.user.is_authenticated:
             context["angular_init"] = json.dumps(
