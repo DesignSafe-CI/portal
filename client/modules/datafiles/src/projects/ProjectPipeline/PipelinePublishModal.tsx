@@ -368,8 +368,8 @@ export const PipelinePublishModal: React.FC<{
               target="_blank"
               aria-describedby="msg-open-new-window"
             >
-              Policies{' '}
-            </a>
+              Policies
+            </a>{' '}
             and{' '}
             <a
               href="user-guide/curating/bestpractices/"
@@ -378,8 +378,11 @@ export const PipelinePublishModal: React.FC<{
             >
               Best Practices
             </a>
-            . I grant the Data Depot Repository (DDR) all required permissions
-            and licenses to make the work I publish in the DDR available for
+            .
+          </p>
+          <p>
+            I grant the Data Depot Repository (DDR) all required permissions and
+            licenses to make the work I publish in the DDR available for
             archiving and continued access. These permissions include allowing
             DesignSafe to:
           </p>
@@ -401,55 +404,94 @@ export const PipelinePublishModal: React.FC<{
                 aria-describedby="msg-open-new-window"
               >
                 Best Practices
-              </a>{' '}
+              </a>
+              .
             </li>
             <li>Promote and advertise the content publicly in DesignSafe.</li>
             <li>
-              Store, translate, copy, or re-format files in any way to ensure
-              its future preservation and accessibility.{' '}
+              Store, translate, copy, or convert files to open formats to ensure
+              their future preservation and accessibility.
             </li>
             <li>
-              Improve usability and/or protect respondent confidentiality.
+              Modify the dataset interface representation for improved
+              usability.
             </li>
             <li>
               Exchange and or incorporate metadata or documentation in the
               content into public access catalogues.
             </li>
             <li>
-              Transfer data, metadata with respective DOI to other institution
-              for long-term accessibility if needed for continued access.{' '}
+              Transfer data and metadata with respective unique digital object
+              identifier (DOI) to other institution for long-term accessibility
+              if needed for continued access.
             </li>
           </ol>
           <p></p>
           <p>
             I understand the type of license I choose to distribute my data, and
             I guarantee that I am entitled to grant the rights contained in
-            them. I agree that when this submission is made public with a unique
-            digital object identifier (DOI), this will result in a publication
-            that cannot be changed. If the dataset requires revision, a new
-            version of the data publication will be published under the same
-            DOI.
+            them.
           </p>
-          I warrant that I am lawfully entitled and have full authority to
-          license the content submitted, as described in this agreement. None of
-          the above supersedes any prior contractual obligations with third
-          parties that require any information to be kept confidential.
+          <p>
+            I understand that after publication, my dataset might be reviewed by
+            a curator who can recommend amending or versioning to comply with
+            the{' '}
+            <a
+              href="/user-guide/curating/policies/#dataset-quality"
+              target="_blank"
+              aria-describedby="msg-open-new-window"
+            >
+              Dataset Quality Policy
+            </a>
+            . Failure to do so may result in the application of a{' '}
+            <a
+              href="/user-guide/curating/policies/#tombstone"
+              target="_blank"
+              aria-describedby="msg-open-new-window"
+            >
+              tombstone
+            </a>
+            .
+          </p>
+          <p>
+            I agree that when this submission is made public with a DOI, this
+            DOI will not be discarded, even when the dataset is{' '}
+            <a
+              href="/user-guide/curating/policies/#tombstone"
+              target="_blank"
+              aria-describedby="msg-open-new-window"
+            >
+              tombstoned
+            </a>
+            . If the dataset requires versioning, this will be published under
+            the same DOI and former version will also be accessible on the
+            landing page.
+          </p>
+          <p>
+            I warrant that I am lawfully entitled and have full authority to
+            license the content submitted, as described in this agreement. None
+            of the above supersedes any prior contractual obligations with third
+            parties that require any information to be kept confidential.
+          </p>
           <p>
             If applicable, I warrant that I am following the IRB agreements in
-            place for my research and following{' '}
+            place for my research and following the{' '}
             <a
               href="/user-guide/curating/policies/#data-publication-and-usage/"
               target="_blank"
               aria-describedby="msg-open-new-window"
             >
-              Protected Data Best Practices.
+              Protected Data Best Practices
             </a>
+            .
           </p>
           <p>
-            I understand that the DDR does not approve data publications before
-            they are posted; therefore, I am solely responsible for the
-            submission, publication, and all possible confidentiality/privacy
-            issues that may arise from the publication.
+            I understand that using the DDR to publish datasets is entirely
+            voluntary and that I am solely responsible for all possible
+            confidentiality, privacy, data quality and data content issues that
+            may arise from the publication. These terms do not supersede any
+            prior third party contractual obligations to confidentiality or
+            proprietary information.
           </p>
         </div>
       </Modal>
