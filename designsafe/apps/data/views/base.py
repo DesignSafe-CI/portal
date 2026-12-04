@@ -21,6 +21,7 @@ from designsafe.libs.elasticsearch.docs.publication_legacy import (
 
 logger = logging.getLogger(__name__)
 
+# from https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html#appendix-1-json-ld-context
 dataset_context = (
     {
         "@language": "en",
