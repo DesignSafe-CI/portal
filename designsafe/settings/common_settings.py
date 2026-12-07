@@ -129,7 +129,6 @@ CACHES = {
 }
 
 MIDDLEWARE = (
-    "designsafe.middleware.RequestProfilingMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -218,6 +217,7 @@ if os.environ.get("DATABASE_HOST"):
             == "6432",  # pgbouncer port for pooled connections
         },
     }
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
 else:
     DATABASES = {
         "default": {
