@@ -36,7 +36,7 @@ const QuickLinks: React.FC = () => {
         <BookOutlined className={styles.sidebarIcon} />
         Training
       </a>
-      <a href="/user/guide/" className={styles.sidebarLink}>
+      <a href="/user-guide/" className={styles.sidebarLink}>
         <ReadOutlined className={styles.sidebarIcon} />
         User Guides
       </a>
