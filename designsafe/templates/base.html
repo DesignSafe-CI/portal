@@ -116,13 +116,14 @@
     </script>
     <script>window.__RECAPTCHA_ENTERPRISE_SITE_KEY = "{{ RECAPTCHA_ENTERPRISE_SITE_KEY }}";</script>
     <script type="module">
+        var orcidId = ("{{ request.user.profile.orcid_id }}" === "None") ? null : "{{ request.user.profile.orcid_id }}";
         window.__authenticatedUser__ = "{{request.user.is_authenticated}}" === 'True' && {
             username: "{{request.user.username}}",
             firstName: "{{ request.user.first_name }}",
             lastName: "{{ request.user.last_name }}",
             email: "{{ request.user.email }}",
             institution: "{{ request.user.profile.institution }}",
-            orcidId: "{{ request.user.profile.orcid_id }}",
+            orcidId: orcidId,
             homedir: "{{tas_homedir}}",
             isStaff: {{ request.user.is_staff|yesno:"true,false" }},
             setupComplete: {{ request.user.profile.setup_complete|yesno:"true,false" }},
