@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DownOutlined, RightOutlined } from '@ant-design/icons';
 import QuickLinks from '../QuickLinks/QuickLinksNavbar';
-import RecentlyAccessed from '../RecentlyAccessed/RecentlyAccessed';
+// import RecentlyAccessed from '../RecentlyAccessed/RecentlyAccessed';
 import RecentProjects from '../RecentProjects/RecentProjects';
 import { TicketList } from '../TicketList/TicketList';
 import { SystemStatus } from '../SystemStatus/SystemStatus';
@@ -35,7 +35,7 @@ export function Dashboard() {
               className={styles.sectionHeader}
               onClick={() => setShowJobs(!showJobs)}
             >
-              {showJobs ? <DownOutlined /> : <RightOutlined />} Recent Jobs
+              {showJobs ? <DownOutlined /> : <RightOutlined />} My Recent Jobs
             </h3>
             {showJobs && (
               <div className={styles.statusCard}>
@@ -50,7 +50,7 @@ export function Dashboard() {
               className={styles.sectionHeader}
               onClick={() => setShowProjects(!showProjects)}
             >
-              {showProjects ? <DownOutlined /> : <RightOutlined />} Recent
+              {showProjects ? <DownOutlined /> : <RightOutlined />} My Recent
               Projects
             </h3>
             {showProjects && (
@@ -98,10 +98,11 @@ export function Dashboard() {
             <SystemStatus />
           </div>
 
-          <div className={styles.statusCard}>
+         {/* TODO: Re-enable Recently Accessed Tools section after building backend connection */}
+         {/* <div className={styles.statusCard}>
             <h3 className={styles.statusTitle}>Recently Accessed Tools</h3>
             <RecentlyAccessed />
-          </div>
+          </div> */}
 
           <UserGuides />
         </div>

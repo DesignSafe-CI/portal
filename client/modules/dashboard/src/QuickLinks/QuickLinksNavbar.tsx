@@ -1,7 +1,7 @@
 import styles from './QuickLinksNavbar.module.css';
 // import FavoriteTools from '../FavoriteTools/FavoriteTools';
 // import { NavLink } from 'react-router-dom';
-import { UserOutlined, ToolOutlined, BookOutlined } from '@ant-design/icons';
+import { UserOutlined, ToolOutlined, BookOutlined, ReadOutlined } from '@ant-design/icons';
 
 // I don't think we need to use NavLink on here instead of the <a> tags, but I could be mistaken
 const QuickLinks: React.FC = () => {
@@ -26,6 +26,10 @@ const QuickLinks: React.FC = () => {
       <a href="/learning-center/overview" className={styles.sidebarLink}>
         <BookOutlined className={styles.sidebarIcon} />
         Training
+      </a>
+      <a href="/user-guide/" className={styles.sidebarLink}>
+        <ReadOutlined className={styles.sidebarIcon} />
+        User Guide
       </a>
     </nav>
   );
