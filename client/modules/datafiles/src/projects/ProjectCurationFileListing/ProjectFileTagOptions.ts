@@ -374,6 +374,7 @@ const FR_SOCIAL_SCIENCE_TAGS: DefaultOptionType[] = [
     label: 'General',
     options: toOptions([
       'Audio',
+      'CSV',
       'Data Documentation',
       'Image',
       'Instrument',
@@ -408,6 +409,7 @@ const FR_GEOSCIENCE_TAGS: DefaultOptionType[] = [
   {
     label: 'General',
     options: toOptions([
+      '2D Model',
       '3D Model',
       'Area',
       'Audio',
@@ -415,7 +417,9 @@ const FR_GEOSCIENCE_TAGS: DefaultOptionType[] = [
       'Coastal Observation',
       'Collapsed',
       'Cracked',
+      'CSV',
       'Data Processing Method',
+      'Drone',
       'Erosion',
       'Forensic Observation',
       'Ground Investigation',
@@ -432,11 +436,11 @@ const FR_GEOSCIENCE_TAGS: DefaultOptionType[] = [
       'Route',
       'Sample Observation',
       'Scan',
+      'Sensors',
       'Structural Observation',
       'Survey Observation',
       'Track',
       'Video',
-      'Virtual Recon',
       'Wind Observation',
     ]),
   },

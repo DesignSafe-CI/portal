@@ -287,6 +287,12 @@ export const observationTypeOptions = [
   { value: 'geotechnical', label: 'Geotechnical' },
   { value: 'field sensors', label: 'Field Sensors' },
   { value: 'coastal', label: 'Coastal' },
+  { value: 'time history', label: 'Time History' },
+  { value: 'tsunami', label: 'Tsunami' },
+  { value: 'seismic', label: 'Seismic' },
+  { value: 'coastal flood', label: 'Coastal Flood' },
+  { value: 'inland flood', label: 'Inland Flood' },
+  { value: 'measurement', label: 'Measurement' },
 ];
 
 export const experimentEquipmentTypeOptions: Record<
