@@ -38,10 +38,13 @@ async function getFileListing(
 ) {
   const offset = page * limit;
 
+  const listingUrl = `/api/datafiles/${api}/${scheme}/listing/${system}/${encodeURIComponent(
+    path
+  )}`;
+
   const res = await apiClient.get<FileListingResponse>(
-    `/api/datafiles/${api}/${scheme}/listing/${system}/${encodeURIComponent(
-      path
-    )}`,
+    // ensure trailing slash
+    listingUrl.endsWith('/') ? listingUrl : `${listingUrl}/`,
     {
       signal,
       params: { offset, limit, nextPageToken, q: queryString, doi: doi },

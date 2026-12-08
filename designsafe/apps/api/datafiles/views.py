@@ -46,6 +46,10 @@ async def check_project_admin_group_async(user):
     return await check_group_membership_async(user, settings.PROJECT_ADMIN_GROUP)
 
 
+def _get_user_client(user, token_attr):
+    return getattr(user, token_attr).client
+
+
 async def get_client_async(user, api, system=""):
     client_mappings = {
         "agave": "tapis_oauth",
@@ -62,7 +66,9 @@ async def get_client_async(user, api, system=""):
     ):
         # Project admin users have full access to project systems.
         return service_account()
-    return getattr(user, client_mappings[api]).client
+    return await sync_to_async(_get_user_client, thread_sensitive=True)(
+        user, client_mappings[api]
+    )
 
 
 class DataFilesView(View):

@@ -81,6 +81,10 @@ class TapisTokenRefreshMiddleware:
             except BaseTapyException:
                 # The atomic block has exited before we log out.
                 logger.exception("Tapis token refresh failed for user %s", user.pk)
+                return None
+            except Exception:
+                logger.exception("Unhandled exception in token refresh.")
+                return None
             else:
                 if latest_token is not None:
                     # Replace the cached relation on this request's user.
