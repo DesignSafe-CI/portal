@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.messages.api import get_messages
 from django.contrib.messages.constants import DEFAULT_LEVELS
+from django.db import OperationalError, connection
 
 
 def analytics(request):
@@ -61,8 +62,14 @@ def tas_homedir(request):
     """Retrieve user's TAS homedir."""
     if getattr(settings, "TEST", None) or not request.user.is_authenticated:
         return {}
+    try:
+        profile = request.user.profile
+    except OperationalError:
+        # Retry if connection is already closed (https://code.djangoproject.com/ticket/36027)
+        connection.close()
+        profile = request.user.profile
 
-    return {"tas_homedir": request.user.profile.get_homedir()}
+    return {"tas_homedir": profile.get_homedir()}
 
 
 def recaptcha_config(request):

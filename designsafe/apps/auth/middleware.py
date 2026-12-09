@@ -2,8 +2,10 @@
 Auth middleware
 """
 
+import inspect
 import logging
 
+from asgiref.sync import markcoroutinefunction, sync_to_async
 from django.contrib.auth import logout
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
@@ -17,62 +19,79 @@ logger = logging.getLogger(__name__)
 
 
 class TapisTokenRefreshMiddleware:
-    """Refresh Middleware for a User's Tapis OAuth Token"""
+    sync_capable = True
+    async_capable = True
 
     def __init__(self, get_response):
         self.get_response = get_response
+        self.is_async = inspect.iscoroutinefunction(get_response)
+
+        if self.is_async:
+            self.process_request_async = sync_to_async(
+                self.process_request,
+                thread_sensitive=True,
+            )
+            markcoroutinefunction(self)
 
     def __call__(self, request):
-        if (
-            request.path != reverse("logout")
-            and request.path != reverse("login")
-            and not request.path.startswith("/static/")
-            and request.user.is_authenticated
-        ):
-            self.process_request(request)
+        if self.is_async:
+            return self.__acall__(request)
 
-        response = self.get_response(request)
-        return response
+        response = self.process_request(request)
+        if response is not None:
+            return response
+        return self.get_response(request)
+
+    async def __acall__(self, request):
+        response = await self.process_request_async(request)
+        if response is not None:
+            return response
+        return await self.get_response(request)
 
     def process_request(self, request):
-        """Processes requests to backend and refreshes Tapis Token atomically if token is expired."""
+        login_url = reverse("login")
+        if request.path.startswith("/static/") or request.path in {
+            reverse("logout"),
+            reverse("login"),
+            login_url,
+        }:
+            return None
+
+        # Resolving request.user or its related token can hit the database,
+        # so do both here, not in __acall__.
+        user = request.user
+        if not user.is_authenticated:
+            return None
+
         try:
-            tapis_oauth = request.user.tapis_oauth
+            token = user.tapis_oauth
         except ObjectDoesNotExist:
-            logger.warning(
-                "Authenticated user missing Tapis OAuth Token",
-                extra={"user": request.user.username},
-            )
-            logout(request)
-            return HttpResponseRedirect(reverse("designsafe_auth:login"))
+            logger.warning("User %s is missing a Tapis OAuth token", user.pk)
+        else:
+            if not token.expired:
+                return None
 
-        if not tapis_oauth.expired:
-            return
-
-        logger.info(
-            "Tapis OAuth token expired for user %s. Refreshing token",
-            request.user.username,
-        )
-        with transaction.atomic():
-            # Get a lock on this user's token row in db.
-            latest_token = (
-                TapisOAuthToken.objects.select_for_update()
-                .filter(user=request.user)
-                .first()
-            )
-            if latest_token.expired:
-                try:
-                    logger.info("Refreshing Tapis OAuth token")
-                    tapis_oauth.refresh_tokens()
-                except BaseTapyException:
-                    logger.exception(
-                        "Tapis Token refresh failed. Forcing logout",
-                        extra={"user": request.user.username},
+            try:
+                with transaction.atomic():
+                    latest_token = TapisOAuthToken.objects.select_for_update().get(
+                        user=user
                     )
-                    logout(request)
-                    return HttpResponseRedirect(reverse("designsafe_auth:login"))
-
+                    if latest_token is not None and latest_token.expired:
+                        latest_token.refresh_tokens()
+            except BaseTapyException:
+                # The atomic block has exited before we log out.
+                logger.exception("Tapis token refresh failed for user %s", user.pk)
+                return None
+            except Exception:
+                logger.exception("Unhandled exception in token refresh.")
+                return None
             else:
-                logger.info(
-                    "Token updated by another request. Refreshing token from DB."
-                )
+                if latest_token is not None:
+                    # Replace the cached relation on this request's user.
+                    user.tapis_oauth = latest_token
+                    return None
+
+                logger.warning("Tapis OAuth token disappeared for user %s", user.pk)
+
+        logout(request)
+        return HttpResponseRedirect(login_url)
