@@ -47,6 +47,42 @@ from designsafe.sitemaps import (
     NeesSitemap,
 )
 
+from django.http import JsonResponse
+from django.views.defaults import (
+    page_not_found,
+    server_error,
+    bad_request,
+    permission_denied,
+)
+
+
+def handler404(request, exception):
+    if request.path_info == "/api" or request.path_info.startswith("/api/"):
+        return JsonResponse({"message": "Not found"}, status=404)
+
+    return page_not_found(request, exception)
+
+
+def handler500(request):
+    if request.path_info == "/api" or request.path_info.startswith("/api/"):
+        return JsonResponse({"message": "Unexpected error"}, status=500)
+
+    return server_error(request)
+
+
+def handler400(request, exception):
+    if request.path_info == "/api" or request.path_info.startswith("/api/"):
+        return JsonResponse({"message": "Bad request."}, status=400)
+
+    return bad_request(request, exception)
+
+
+def handler403(request, exception):
+    if request.path_info == "/api" or request.path_info.startswith("/api/"):
+        return JsonResponse({"message": "Permission denied"}, status=403)
+
+    return permission_denied(request, exception)
+
 
 sitemaps = {
     "home": HomeSitemap,
