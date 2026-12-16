@@ -20,6 +20,10 @@ start:
 stop:
 	docker compose --env-file $(NGROK_ENV_FILE) -f ./conf/docker/docker-compose-dev.all.debug.yml down
 
+.PHONY: sync-db
+sync-db:
+	chmod +x ./bin/db-sync.sh && ./bin/db-sync.sh
+
 .PHONY: start-m1
 start-m1:
 	docker compose --env-file $(NGROK_ENV_FILE) -f ./conf/docker/docker-compose-dev.all.debug.m1.yml up
