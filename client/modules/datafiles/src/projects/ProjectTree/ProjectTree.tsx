@@ -120,8 +120,15 @@ const RecursiveTree: React.FC<{
   isLast?: boolean;
   readOnly?: boolean;
 }> = ({ treeData, projectId, readOnly, isLast = false }) => {
+  const maxVersion = Math.max(
+    ...(treeData.children ?? []).map((child) => child?.version ?? 0)
+  );
   const sortedChildren = useMemo(
-    () => [...(treeData.children ?? [])].sort((a, b) => a.order - b.order),
+    () =>
+      [...(treeData.children ?? [])]
+        .sort((a, b) => a.order - b.order)
+        // only show most recent version for each DOI
+        .filter((c) => (maxVersion > 0 ? c.version === maxVersion : true)),
     [treeData]
   );
 

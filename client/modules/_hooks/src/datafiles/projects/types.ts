@@ -177,5 +177,6 @@ export type TTreeData = {
   id: string;
   uuid: string;
   order: number;
+  version?: number;
   children: TTreeData[];
 };
